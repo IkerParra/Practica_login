@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Si ya tienes strings.xml, copia estas líneas dentro de él y borra este archivo -->
+<resources>
+    <string name="menu_catalogo">Catálogo</string>
+    <string name="menu_carrito">Carrito</string>
+    <string name="menu_pedidos">Pedidos</string>
+
+    <string name="buscar_producto">Buscar producto…</string>
+    <string name="todas_categorias">Todas las categorías</string>
+    <string name="sin_resultados">No hay productos que coincidan</string>
+    <string name="reintentar">Reintentar</string>
+
+    <string name="imagen_producto">Imagen del producto</string>
+    <string name="favorito">Favorito</string>
+    <string name="menos">−</string>
+    <string name="mas">+</string>
+    <string name="anadir">Añadir</string>
+    <string name="stock_disponible">Stock: %1$d</string>
+    <string name="ultimas_unidades">¡Últimas unidades! (%1$d)</string>
+    <string name="stock_maximo">No hay más stock disponible</string>
+    <string name="anadido_carrito">%1$d × %2$s añadido al carrito</string>
+
+    <string name="error_conexion">No se pudo conectar con el servidor. Comprueba que XAMPP está arrancado y que tienes conexión. Puedes seguir consultando tu carrito.</string>
+    <string name="error_respuesta_servidor">El servidor devolvió una respuesta no válida.</string>
+</resources>
