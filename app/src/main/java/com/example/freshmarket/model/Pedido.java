@@ -12,9 +12,10 @@ import java.util.Locale;
 /** Pedido del historial (GET historial_pedidos.php), con sus líneas. */
 public class Pedido {
     private int id;
-    private String fecha; // "2026-12-18 15:30:00" (formato de MySQL)
-    @SerializedName("nombre_cliente")
-    private String nombreCliente;
+    @SerializedName("fecha_pedido")
+    private String fechaPedido; // "2026-12-18 15:30:00" (formato de MySQL)
+    @SerializedName("cliente_nombre")
+    private String clienteNombre;
     private String direccion;
     @SerializedName("num_articulos")
     private int numArticulos;
@@ -25,8 +26,8 @@ public class Pedido {
     private List<LineaPedido> lineas;
 
     public int getId() { return id; }
-    public String getFecha() { return fecha != null ? fecha : ""; }
-    public String getNombreCliente() { return nombreCliente != null ? nombreCliente : ""; }
+    public String getFechaPedido() { return fechaPedido != null ? fechaPedido : ""; }
+    public String getClienteNombre() { return clienteNombre != null ? clienteNombre : ""; }
     public String getDireccion() { return direccion != null ? direccion : ""; }
     public int getNumArticulos() { return numArticulos; }
     public double getBaseImponible() { return baseImponible; }
@@ -37,11 +38,11 @@ public class Pedido {
     /** "2026-12-18 15:30:00" -> "18/12/2026 15:30". Si no se puede leer, devuelve la fecha tal cual. */
     public String getFechaFormateada() {
         try {
-            Date d = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).parse(getFecha());
-            return d == null ? getFecha()
+            Date d = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).parse(getFechaPedido());
+            return d == null ? getFechaPedido()
                     : new SimpleDateFormat("dd/MM/yyyy HH:mm", new Locale("es", "ES")).format(d);
         } catch (ParseException e) {
-            return getFecha();
+            return getFechaPedido();
         }
     }
 }

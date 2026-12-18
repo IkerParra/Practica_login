@@ -100,27 +100,25 @@ public class CarritoFragment extends Fragment implements CarritoAdapter.OnCarrit
         actualizarImportes();
     }
 
-    /** Base imponible = suma de subtotales; IVA = 10 % de la base; total = base + IVA. */
+    /**
+     * Los precios del catálogo llevan el IVA incluido (en el ejemplo del enunciado el total es la suma de las líneas):
+     * total = suma de subtotales; base imponible = total / 1,10; IVA = total - base.
+     */
     private void actualizarImportes() {
-        double base = calcularBase();
-        double iva = redondear(base * IVA);
+        double total = calcularTotal();
+        double base = redondear(total / (1 + IVA));
         tvBase.setText(formatoMoneda.format(base));
-        tvIva.setText(formatoMoneda.format(iva));
-        tvTotal.setText(formatoMoneda.format(base + iva));
-    }
-
-    private double calcularBase() {
-        double base = 0;
-        for (ItemCarrito item : items) base += item.getSubtotal();
-        return redondear(base);
+        tvIva.setText(formatoMoneda.format(redondear(total - base)));
+        tvTotal.setText(formatoMoneda.format(total));
     }
 
     private double calcularTotal() {
-        double base = calcularBase();
-        return base + redondear(base * IVA);
+        double total = 0;
+        for (ItemCarrito item : items) total += item.getSubtotal();
+        return redondear(total);
     }
 
-    /** Redondeo a céntimos, igual que hace crear_pedido.php. */
+    /** Redondeo a céntimos, igual que hacen crear_pedido.php e historial_pedidos.php. */
     private static double redondear(double importe) {
         return Math.round(importe * 100) / 100.0;
     }
@@ -198,7 +196,7 @@ public class CarritoFragment extends Fragment implements CarritoAdapter.OnCarrit
 
     private void enviarPedido(String nombre, String direccion) {
         setEnviando(true);
-        PedidoRequest pedido = new PedidoRequest(nombre, direccion, items);
+        PedidoRequest pedido = new PedidoRequest(nombre, direccion, calcularTotal(), items);
 
         // No se cancela al salir de la pantalla: si el servidor registra el pedido,
         // hay que vaciar el carrito igualmente para no repetir la compra.

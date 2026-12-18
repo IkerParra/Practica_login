@@ -8,7 +8,7 @@
     <string name="eliminado_carrito">%1$s eliminado del carrito</string>
     <string name="deshacer">Deshacer</string>
     <string name="base_imponible">Base imponible</string>
-    <string name="iva_10">IVA (10 %)</string>
+    <string name="iva_10">IVA incluido (10 %)</string>
     <string name="total_pagar">Total a pagar</string>
 
     <!-- Confirmar pedido -->

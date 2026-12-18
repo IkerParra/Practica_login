@@ -122,7 +122,7 @@ public class PedidosFragment extends Fragment implements PedidoAdapter.OnPedidoL
                 .setText(getString(R.string.pedido_numero, pedido.getId()));
         ((TextView) vista.findViewById(R.id.tvFechaDetalle)).setText(pedido.getFechaFormateada());
         ((TextView) vista.findViewById(R.id.tvClienteDetalle))
-                .setText(getString(R.string.cliente_pedido, pedido.getNombreCliente()));
+                .setText(getString(R.string.cliente_pedido, pedido.getClienteNombre()));
         ((TextView) vista.findViewById(R.id.tvDireccionDetalle))
                 .setText(getString(R.string.direccion_pedido, pedido.getDireccion()));
         ((TextView) vista.findViewById(R.id.tvBase)).setText(formatoMoneda.format(pedido.getBaseImponible()));

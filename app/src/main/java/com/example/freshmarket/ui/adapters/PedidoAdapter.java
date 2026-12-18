@@ -52,7 +52,7 @@ public class PedidoAdapter extends RecyclerView.Adapter<PedidoAdapter.PedidoView
 
         h.tvNumeroPedido.setText(ctx.getString(R.string.pedido_numero, p.getId()));
         h.tvFecha.setText(p.getFechaFormateada());
-        h.tvCliente.setText(ctx.getString(R.string.cliente_pedido, p.getNombreCliente()));
+        h.tvCliente.setText(ctx.getString(R.string.cliente_pedido, p.getClienteNombre()));
         h.tvArticulos.setText(ctx.getResources().getQuantityString(
                 R.plurals.num_articulos, p.getNumArticulos(), p.getNumArticulos()));
         h.tvTotal.setText(formatoMoneda.format(p.getTotal()));
