@@ -1,14 +1,16 @@
 <?php
-// POST crear_pedido.php  (cuerpo JSON)
-// Entrada: {"nombre_cliente":"Ana","direccion":"C/ Mayor 1","lineas":[{"producto_id":1,"cantidad":2}]}
-// Salida:  {"estado":"ok","pedido_id":12,"total":7.15}
+// POST crear_pedido.php  (cuerpo JSON, formato del enunciado)
+// Entrada: {"cliente_nombre":"Laura","direccion":"Calle Mayor 14","total":5.19,
+//           "lineas":[{"producto_id":1,"cantidad":2,"precio_unitario":1.15}]}
+// Salida:  {"estado":"ok","pedido_id":12,"total":5.19}
 //          {"estado":"error","mensaje":"Stock insuficiente de Leche (quedan 1)"}
+//
+// Los precios llevan el IVA incluido: total = suma de (precio x cantidad).
+// El precio y el total se toman de la BD, no de lo que envía el móvil.
 
 header("Content-Type: application/json; charset=UTF-8");
 
 require_once "conexion.php"; // $conexion (PDO)
-
-const IVA = 0.10;
 
 function responder(array $datos, int $codigoHttp = 200): void
 {
@@ -27,11 +29,14 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 }
 
 $datos = json_decode(file_get_contents("php://input"), true);
-$nombre = trim($datos["nombre_cliente"] ?? "");
+if (!is_array($datos)) {
+    responderError("El cuerpo del pedido no es un JSON válido (UTF-8)");
+}
+$clienteNombre = trim($datos["cliente_nombre"] ?? "");
 $direccion = trim($datos["direccion"] ?? "");
 $lineasRecibidas = $datos["lineas"] ?? [];
 
-if ($nombre === "" || $direccion === "") {
+if ($clienteNombre === "" || $direccion === "") {
     responderError("Faltan el nombre o la dirección del cliente");
 }
 if (!is_array($lineasRecibidas) || count($lineasRecibidas) === 0) {
@@ -52,13 +57,13 @@ foreach ($lineasRecibidas as $linea) {
 try {
     $conexion->beginTransaction();
 
-    // 1. Comprobar stock con el precio actual de la BD (no el que envía el móvil).
+    // 1. Comprobar stock con el precio actual de la BD.
     //    FOR UPDATE bloquea las filas hasta el commit para que dos compras a la vez no dejen stock negativo.
     $consultaProducto = $conexion->prepare(
         "SELECT nombre, precio, stock FROM productos WHERE id = :id FOR UPDATE"
     );
     $lineas = [];
-    $base = 0.0;
+    $total = 0.0;
     foreach ($cantidades as $productoId => $cantidad) {
         $consultaProducto->execute([":id" => $productoId]);
         $producto = $consultaProducto->fetch(PDO::FETCH_ASSOC);
@@ -73,24 +78,18 @@ try {
         }
 
         $precio = (float) $producto["precio"];
-        $base += $precio * $cantidad;
+        $total += $precio * $cantidad;
         $lineas[] = ["producto_id" => $productoId, "cantidad" => $cantidad, "precio" => $precio];
     }
+    $total = round($total, 2);
 
-    $base = round($base, 2);
-    $iva = round($base * IVA, 2);
-    $total = round($base + $iva, 2);
-
-    // 2. Cabecera del pedido
+    // 2. Cabecera del pedido (fecha_pedido la pone MySQL)
     $insertarPedido = $conexion->prepare(
-        "INSERT INTO pedidos (nombre_cliente, direccion, base_imponible, iva, total)
-         VALUES (:nombre, :direccion, :base, :iva, :total)"
+        "INSERT INTO pedidos (cliente_nombre, direccion, total) VALUES (:cliente, :direccion, :total)"
     );
     $insertarPedido->execute([
-        ":nombre" => $nombre,
+        ":cliente" => $clienteNombre,
         ":direccion" => $direccion,
-        ":base" => $base,
-        ":iva" => $iva,
         ":total" => $total,
     ]);
     $pedidoId = (int) $conexion->lastInsertId();
@@ -114,7 +113,7 @@ try {
     }
 
     $conexion->commit();
-    responder(["estado" => "ok", "pedido_id" => $pedidoId, "total" => $total]);
+    responder(["estado" => "ok", "pedido_id" => $pedidoId, "total" => $total], 201);
 } catch (PDOException $e) {
     if ($conexion->inTransaction()) {
         $conexion->rollBack();
