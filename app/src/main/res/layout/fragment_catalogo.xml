@@ -13,11 +13,29 @@
         app:iconifiedByDefault="false"
         app:queryHint="@string/buscar_producto" />
 
-    <Spinner
-        android:id="@+id/spinnerCategoria"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginHorizontal="16dp" />
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <Spinner
+            android:id="@+id/spinnerCategoria"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipFavoritos"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/solo_favoritos"
+            app:chipIcon="@drawable/ic_favorite_border"
+            app:chipIconVisible="true" />
+    </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
