@@ -25,9 +25,11 @@ import com.example.freshmarket.model.Producto;
 import com.example.freshmarket.network.ApiClient;
 import com.example.freshmarket.network.ProductosResponse;
 import com.example.freshmarket.ui.adapters.ProductoAdapter;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -45,6 +47,7 @@ public class CatalogoFragment extends Fragment implements ProductoAdapter.OnProd
     private TextView tvError, tvVacio;
     private SearchView searchView;
     private Spinner spinnerCategoria;
+    private Chip chipFavoritos;
 
     private ProductoAdapter adapter;
     private FreshMarketDbHelper dbHelper;
@@ -53,6 +56,8 @@ public class CatalogoFragment extends Fragment implements ProductoAdapter.OnProd
     private final List<Producto> todos = new ArrayList<>();
     private String textoBusqueda = "";
     private String categoriaSeleccionada = null; // null = todas
+    private Set<Integer> favoritos = new HashSet<>(); // ids guardados en favoritos_local
+    private boolean soloFavoritos = false;
 
     @Nullable
     @Override
@@ -72,12 +77,21 @@ public class CatalogoFragment extends Fragment implements ProductoAdapter.OnProd
         tvVacio = view.findViewById(R.id.tvVacio);
         searchView = view.findViewById(R.id.searchView);
         spinnerCategoria = view.findViewById(R.id.spinnerCategoria);
+        chipFavoritos = view.findViewById(R.id.chipFavoritos);
 
         dbHelper = new FreshMarketDbHelper(requireContext());
 
         adapter = new ProductoAdapter(this);
         rvProductos.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvProductos.setAdapter(adapter);
+
+        // Favoritos guardados en SQLite: se marcan los corazones y se pueden filtrar
+        favoritos = dbHelper.obtenerFavoritos();
+        adapter.setFavoritos(favoritos);
+        chipFavoritos.setOnCheckedChangeListener((chip, marcado) -> {
+            soloFavoritos = marcado;
+            aplicarFiltros();
+        });
 
         view.findViewById(R.id.btnReintentar).setOnClickListener(v -> cargarProductos());
 
@@ -172,7 +186,8 @@ public class CatalogoFragment extends Fragment implements ProductoAdapter.OnProd
             boolean okNombre = q.isEmpty() || p.getNombre().toLowerCase(Locale.getDefault()).contains(q);
             boolean okCategoria = categoriaSeleccionada == null
                     || categoriaSeleccionada.equals(p.getCategoria());
-            if (okNombre && okCategoria) filtrados.add(p);
+            boolean okFavorito = !soloFavoritos || favoritos.contains(p.getId());
+            if (okNombre && okCategoria && okFavorito) filtrados.add(p);
         }
         adapter.setProductos(filtrados);
         tvVacio.setVisibility(filtrados.isEmpty() && layoutError.getVisibility() != View.VISIBLE
@@ -193,7 +208,17 @@ public class CatalogoFragment extends Fragment implements ProductoAdapter.OnProd
 
     @Override
     public void onFavoritoClick(Producto p, boolean esFavorito) {
-        // TODO (opcional): guardar/borrar en favoritos_local
+        if (esFavorito) {
+            dbHelper.agregarFavorito(p.getId());
+            favoritos.add(p.getId());
+        } else {
+            dbHelper.eliminarFavorito(p.getId());
+            favoritos.remove(p.getId());
+            if (soloFavoritos) aplicarFiltros(); // desaparece de la lista filtrada
+        }
+        Snackbar.make(requireView(),
+                getString(esFavorito ? R.string.favorito_anadido : R.string.favorito_quitado, p.getNombre()),
+                Snackbar.LENGTH_SHORT).show();
     }
 
     @Override

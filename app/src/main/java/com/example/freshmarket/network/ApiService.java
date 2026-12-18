@@ -1,7 +1,11 @@
 package com.example.freshmarket.network;
 
+import com.example.freshmarket.model.PedidoRequest;
+
 import retrofit2.Call;
+import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.POST;
 import retrofit2.http.Query;
 
 public interface ApiService {
@@ -11,5 +15,10 @@ public interface ApiService {
     Call<ProductosResponse> getProductos(@Query("categoria") String categoria,
                                          @Query("q") String busqueda);
 
-    // Persona 2 añadirá aquí crear_pedido.php (POST) e historial_pedidos.php (GET)
+    // Registra el pedido en MySQL, guarda sus líneas y descuenta el stock
+    @POST("crear_pedido.php")
+    Call<PedidoResponse> crearPedido(@Body PedidoRequest pedido);
+
+    @GET("historial_pedidos.php")
+    Call<HistorialResponse> getHistorial();
 }

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de la Persona 2: carrito, pedidos, historial y favoritos -->
+<resources>
+    <!-- Carrito -->
+    <string name="carrito_vacio">Tu carrito está vacío.\nAñade productos desde el catálogo.</string>
+    <string name="precio_unidad">%1$s / ud.</string>
+    <string name="eliminar">Eliminar</string>
+    <string name="eliminado_carrito">%1$s eliminado del carrito</string>
+    <string name="deshacer">Deshacer</string>
+    <string name="base_imponible">Base imponible</string>
+    <string name="iva_10">IVA incluido (10 %)</string>
+    <string name="total_pagar">Total a pagar</string>
+
+    <!-- Confirmar pedido -->
+    <string name="confirmar_pedido">Confirmar pedido</string>
+    <string name="total_dialogo">Total a pagar: %1$s</string>
+    <string name="nombre_cliente">Nombre</string>
+    <string name="direccion_entrega">Dirección de entrega</string>
+    <string name="campo_obligatorio">Campo obligatorio</string>
+    <string name="confirmar">Confirmar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="aceptar">Aceptar</string>
+    <string name="pedido_confirmado_titulo">¡Pedido confirmado!</string>
+    <string name="pedido_confirmado_msg">Tu pedido nº %1$d se ha registrado correctamente.\n\nTotal: %2$s</string>
+    <string name="error_pedido_titulo">No se pudo hacer el pedido</string>
+    <string name="error_pedido">El servidor no ha podido registrar el pedido.</string>
+    <string name="error_conexion_pedido">No se pudo conectar con el servidor. Tu carrito sigue guardado: inténtalo de nuevo cuando XAMPP esté arrancado.</string>
+
+    <!-- Historial de pedidos -->
+    <string name="sin_pedidos">Todavía no has hecho ningún pedido</string>
+    <string name="pedido_numero">Pedido nº %1$d</string>
+    <string name="cliente_pedido">Cliente: %1$s</string>
+    <string name="direccion_pedido">Entrega: %1$s</string>
+    <string name="productos_comprados">Productos comprados</string>
+    <string name="linea_cantidad_precio">%1$d × %2$s</string>
+    <string name="error_conexion_historial">No se pudo cargar el historial. Comprueba que XAMPP está arrancado y que tienes conexión.</string>
+    <plurals name="num_articulos">
+        <item quantity="one">%d artículo</item>
+        <item quantity="other">%d artículos</item>
+    </plurals>
+
+    <!-- Favoritos -->
+    <string name="solo_favoritos">Favoritos</string>
+    <string name="favorito_anadido">%1$s añadido a favoritos</string>
+    <string name="favorito_quitado">%1$s quitado de favoritos</string>
+</resources>
