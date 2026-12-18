@@ -37,32 +37,35 @@ implementation 'com.github.bumptech.glide:glide:4.16.0'
 
 # Código de Persona 2 (carrito, pedidos, historial, favoritos)
 
-## Servidor (`servidor/freshmarket_api/`)
-Copia `crear_pedido.php` e `historial_pedidos.php` a `C:\xampp\htdocs\freshmarket_api\`, junto a
-`conexion.php` y `productos.php` de Persona 1. Usan su `$conexion` (PDO) con `require_once "conexion.php"`.
+## Backend (`backend_php/`)
+Contiene los cuatro PHP y `freshmarket_db.sql` (exportación de phpMyAdmin de Persona 1, con los 15 productos).
 
-Columnas que necesitan (tablas de `freshmarket_db`):
-- `productos`: `id`, `nombre`, `precio`, `stock`, `imagen_url`
-- `pedidos`: `id` (AUTO_INCREMENT), `nombre_cliente`, `direccion`, `fecha` (DATETIME, por defecto CURRENT_TIMESTAMP),
-  `base_imponible`, `iva`, `total`
-- `lineas_pedido`: `id` (AUTO_INCREMENT), `pedido_id`, `producto_id`, `cantidad`, `precio_unitario`
+1. Importa `backend_php/freshmarket_db.sql` en phpMyAdmin dentro de una base de datos llamada `freshmarket_db`.
+2. Copia los `.php` de `backend_php/` a `C:\xampp\htdocs\freshmarket_api\` (la ruta que usa `ApiClient`).
+
+`crear_pedido.php` e `historial_pedidos.php` usan el `$conexion` (PDO) de `conexion.php` y las columnas del enunciado:
+`pedidos(id, cliente_nombre, direccion, total, fecha_pedido)` y
+`lineas_pedido(id, pedido_id, producto_id, cantidad, precio_unitario)`.
 
 | Archivo | Método | Respuesta |
 |---|---|---|
-| `crear_pedido.php` | POST JSON `{"nombre_cliente","direccion","lineas":[{"producto_id","cantidad"}]}` | `{"estado":"ok","pedido_id":12,"total":7.15}` |
-| `historial_pedidos.php` | GET | `{"estado":"ok","pedidos":[{id,fecha,nombre_cliente,direccion,num_articulos,base_imponible,iva,total,lineas:[...]}]}` |
+| `crear_pedido.php` | POST JSON `{"cliente_nombre","direccion","total","lineas":[{"producto_id","cantidad","precio_unitario"}]}` | HTTP 201 `{"estado":"ok","pedido_id":12,"total":5.19}` |
+| `historial_pedidos.php` | GET (opcional `?cliente=Nombre`) | `{"estado":"ok","pedidos":[{id,fecha_pedido,cliente_nombre,direccion,num_articulos,base_imponible,iva,total,lineas:[...]}]}` |
 
 Errores: `{"estado":"error","mensaje":"..."}`. `crear_pedido.php` usa una transacción: comprueba el stock
 con `SELECT ... FOR UPDATE`, toma el precio de la BD (no el del móvil), guarda pedido + líneas y descuenta stock.
 Si un producto no tiene stock suficiente no se guarda nada.
 
+**IVA:** los precios llevan el IVA incluido, como en el ejemplo del enunciado (el total es la suma de las líneas).
+Base imponible = total / 1,10 e IVA = total − base.
+
 ## Android
 - `FreshMarketDbHelper` (v2): carrito completo (`obtenerCarrito`, `actualizarCantidad`, `eliminarDelCarrito`,
   `vaciarCarrito`) y tabla `favoritos_local`. Al pasar de v1 a v2 no se borra el carrito.
-- `CarritoFragment`: lista desde SQLite, botones − / + y papelera (con «Deshacer»), base imponible, IVA 10 % y total.
+- `CarritoFragment`: lista desde SQLite, botones − / + y papelera (con «Deshacer»), base imponible, IVA incluido y total.
   «Confirmar pedido» pide nombre y dirección, envía el pedido y, si el servidor responde `ok`, vacía SQLite.
   Si XAMPP está apagado, muestra el error y el carrito se conserva.
 - `PedidosFragment`: historial (nº, fecha, cliente, artículos, total). Al tocar un pedido se abre el detalle
-  con sus productos en una hoja inferior.
+  con sus productos en una hoja inferior (BottomSheetDialog).
 - Catálogo: el corazón guarda/borra en `favoritos_local` y el chip «Favoritos» filtra la lista.
 - Textos en `res/values/strings_persona2.xml`.
